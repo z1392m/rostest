@@ -1,0 +1,53 @@
+name: Verify authentic p343 patch assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate production manifest and changed assets
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, subprocess, tempfile
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          expected = "3b1feff2299efa67ff134196fc72569dff55feb790f7f511de51c3c21f475d84"
+          def get(url, path):
+              subprocess.run(["curl","--fail","--silent","--show-error","--proto","=https","--retry","2","--connect-timeout","20","--max-time","600","--output",str(path),"--",url],check=True)
+          def entries(d):
+              return {"apk":d["apk"], **{"obb:"+e["key"]:e for e in d["obbs"]}, **{"patch:"+e["target"]:e for e in d["hot_patches"]}}
+          def identity(e):
+              return tuple(e.get(k) for k in ("size","md5","sha256"))
+          old = entries(json.loads(Path("snapshots/p341/patch_manifest.authentic.json").read_text()))
+          with tempfile.TemporaryDirectory() as tmp:
+              path = Path(tmp)
+              get("https://dl.roseternal.com/mobile/patch_manifest.json?t=59941809",path/"manifest.json")
+              source = json.loads((path/"manifest.json").read_text())
+              canonical = json.dumps(source,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+              if hashlib.sha256(canonical).hexdigest() != expected:
+                  raise SystemExit("Live manifest differs from supplied p343 snapshot; review before continuing.")
+              assert source["patch_version"] == 343 and source["version"] == "p343"
+              current = entries(source)
+              if set(old) != set(current):
+                  raise SystemExit("Unexpected asset additions or deletions")
+              changed = [k for k in current if identity(old[k]) != identity(current[k])]
+              print(f"{len(changed)} changed entries; {len(current)-len(changed)} unchanged entries")
+              assert len(changed)==14
+              for k in changed:
+                  item = current[k]
+                  u = urlsplit(item["url"])
+                  assert u.scheme=="https" and u.netloc=="dl.roseternal.com" and u.path.startswith("/mobile/")
+                  assert item["size"] > 0 and item.get("sha256")
+                  get(item["url"],path/"asset")
+                  assert (path/"asset").stat().st_size == item["size"]
+                  data = (path/"asset").read_bytes()
+                  assert hashlib.md5(data).hexdigest()==item["md5"]
+                  assert hashlib.sha256(data).hexdigest()==item["sha256"]
+                  print("PASS",item.get("name",k),item["size"])
+                  (path/"asset").unlink()
+              print("Authentic p343 verification passed. No binaries or active manifests published.")
+          PY
