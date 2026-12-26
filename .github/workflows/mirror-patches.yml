@@ -1,0 +1,152 @@
+name: Mirror authorized patch assets
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Source manifest (repository preserves existing test metadata)
+        type: choice
+        options: [repository, live]
+        default: repository
+      authorized:
+        description: I have permission to redistribute every listed file publicly
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: patch-mirror-main
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main' && inputs.authorized == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_MODE: ${{ inputs.source }}
+      SOURCE_URL: https://dl.roseternal.com/mobile/patch_manifest.json?t=59941809
+      RELEASE_TAG: mirror-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify, publish and rewrite
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections, hashlib, json, os, re, subprocess
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+
+          def run(*args):
+              subprocess.run(args, check=True)
+          def download(url, path):
+              run("curl", "--fail", "--silent", "--show-error", "--location",
+                  "--proto", "=https", "--proto-redir", "=https",
+                  "--retry", "3", "--retry-delay", "3", "--connect-timeout", "30",
+                  "--max-time", "1800", "--output", str(path), "--", url)
+
+          work = Path(os.environ["RUNNER_TEMP"]) / "patch-mirror"
+          work.mkdir()
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tag = os.environ["RELEASE_TAG"]
+          backup = Path("patch_manifest.source.json")
+          if os.environ["SOURCE_MODE"] == "live":
+              source = work / "source.json"
+              download(os.environ["SOURCE_URL"], source)
+          else:
+              source = backup if backup.exists() else Path("patch_manifest.json")
+          original = source.read_bytes()
+          data = json.loads(original)
+          if data.get("schema") != 1:
+              raise ValueError("Unexpected manifest schema")
+          entries = [data["apk"], *data["obbs"], *data["hot_patches"]]
+          assets = {}
+          for item in entries:
+              url = item["url"]
+              p = urlsplit(url)
+              if p.scheme != "https" or p.netloc != "dl.roseternal.com" or not p.path.startswith("/mobile/"):
+                  raise ValueError("Unexpected source URL")
+              size = item["size"]
+              if type(size) is not int or not 0 < size < 2 * 1024**3:
+                  raise ValueError(f"Unsupported release asset size: {size}")
+              checks = {}
+              for algo, width in (("md5", 32), ("sha256", 64)):
+                  if item.get(algo):
+                      digest = item[algo].lower()
+                      if not re.fullmatch("[0-9a-f]{" + str(width) + "}", digest):
+                          raise ValueError("Invalid checksum")
+                      checks[algo] = digest
+              if not checks:
+                  raise ValueError("Missing checksum")
+              if url in assets:
+                  old_size, old_checks = assets[url]
+                  if size != old_size or any(k in old_checks and old_checks[k] != v for k,v in checks.items()):
+                      raise ValueError("Conflicting duplicate metadata")
+                  old_checks.update(checks)
+              else:
+                  assets[url] = (size, checks)
+          if not assets or len(assets) + 1 > 1000:
+              raise ValueError("Invalid asset count")
+          names = {}
+          for url in assets:
+              name = re.sub(r"[^A-Za-z0-9._-]", "_", unquote(urlsplit(url).path.rsplit("/",1)[-1])).strip(".")
+              if not name:
+                  raise ValueError("Empty filename")
+              names[url] = name
+          counts = collections.Counter(n.lower() for n in names.values())
+          used = {"patch_manifest.json"}
+          for url, name in names.items():
+              if counts[name.lower()] > 1 or name.lower() in used:
+                  name = hashlib.sha256(url.encode()).hexdigest()[:16] + "-" + name
+              if name.lower() in used:
+                  raise ValueError("Filename collision")
+              used.add(name.lower())
+              names[url] = name
+          directory = work / "assets"
+          directory.mkdir()
+          for index, (url, (size, checks)) in enumerate(assets.items(), 1):
+              name = names[url]
+              path = directory / name
+              print(f"[{index}/{len(assets)}] Downloading {name} ({size} bytes)", flush=True)
+              download(url, path)
+              if path.stat().st_size != size:
+                  raise ValueError(f"Size mismatch: {name}")
+              hashes = {k: hashlib.new(k) for k in checks}
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(8 * 1024**2), b""):
+                      for h in hashes.values():
+                          h.update(chunk)
+              for k, h in hashes.items():
+                  if h.hexdigest() != checks[k]:
+                      raise ValueError(f"{k} mismatch: {name}")
+          run("gh", "release", "create", tag, "--repo", repo, "--draft",
+              "--target", os.environ["GITHUB_SHA"], "--title", f"Patch mirror {tag}",
+              "--notes", "Verified byte-for-byte mirror of authorized patch assets.")
+          for name in names.values():
+              run("gh", "release", "upload", tag, str(directory / name), "--repo", repo)
+          def release_assets():
+              result = subprocess.check_output(["gh", "release", "view", tag, "--repo", repo, "--json", "assets"], text=True)
+              return {a["name"]: a for a in json.loads(result)["assets"]}
+          uploaded = release_assets()
+          for url, (size, _) in assets.items():
+              a = uploaded[names[url]]
+              if a["size"] != size or not a["url"].startswith(f"https://github.com/{repo}/releases/download/"):
+                  raise ValueError("Upload verification failed")
+          for item in entries:
+              item["url"] = uploaded[names[item["url"]]]["url"]
+          output = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+          release_manifest = work / "patch_manifest.json"
+          release_manifest.write_text(output, encoding="utf-8")
+          run("gh", "release", "upload", tag, str(release_manifest), "--repo", repo)
+          if release_assets()["patch_manifest.json"]["size"] != release_manifest.stat().st_size:
+              raise ValueError("Manifest upload verification failed")
+          run("gh", "release", "edit", tag, "--repo", repo, "--draft=false")
+          backup.write_bytes(original)
+          Path("patch_manifest.json").write_text(output, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add patch_manifest.json patch_manifest.source.json
+          git commit -m "Publish verified patch mirror and rewrite download URLs"
+          git push origin HEAD:main
