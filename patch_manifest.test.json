@@ -464,14 +464,6 @@
       "sha256": "388e4fa9045a130fde4cebd8fdf153710828752c0190ac8b5a5d15cdb419b180"
     },
     {
-      "name": "ros_shield.py",
-      "target": "ros_local/ros_eternal/ros_shield.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/mirror-51913076185-1/ros_shield.py",
-      "size": 44120,
-      "md5": "9d82f2d8b06ef1edb50133a9e84b245e",
-      "sha256": "4a1fb76b03f8e39050cbfe9d35aab541823acb1717976811df30258a832c3f52"
-    },
-    {
       "name": "shader_default.npk",
       "target": "doc/res/shader_default.npk",
       "url": "https://github.com/z1392m/rostest/releases/download/mirror-51913076185-1/shader_default.npk",
@@ -488,9 +480,9 @@
       "size": 13767
     },
     {
-      "name": "test_placeholder.py",
-      "target": "ros_local/ros_eternal/test_placeholder.py",
-      "url": "https://raw.githubusercontent.com/z1392m/rostest/main/test_placeholder.py",
+      "name": "ros_shield.py",
+      "target": "ros_local/ros_eternal/ros_shield.py",
+      "url": "https://raw.githubusercontent.com/z1392m/rostest/main/ros_shield.py",
       "size": 0,
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
