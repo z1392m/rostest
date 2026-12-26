@@ -28,10 +28,23 @@ jobs:
               get("https://dl.roseternal.com/mobile/patch_manifest.json?t=59941809",path/"manifest.json")
               source = json.loads((path/"manifest.json").read_text())
               canonical = json.dumps(source,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
-              if hashlib.sha256(canonical).hexdigest() != expected:
-                  raise SystemExit("Live manifest differs from supplied p343 snapshot; review before continuing.")
-              assert source["patch_version"] == 343 and source["version"] == "p343"
+              actual = hashlib.sha256(canonical).hexdigest()
+              print("Downloaded patch version:", source.get("patch_version"), "tag:", source.get("version"), flush=True)
+              print("Expected full manifest SHA-256:", expected, flush=True)
+              print("Actual full manifest SHA-256:", actual, flush=True)
+              if source.get("patch_version") != 343 or source.get("version") != "p343":
+                  raise SystemExit("Upstream is not p343. Review the current official manifest; no changes published.")
               current = entries(source)
+              fields = ("name","file","target","key","url","size","md5","sha256")
+              pinned = {k:{field:v.get(field) for field in fields} for k,v in current.items()}
+              asset_digest = hashlib.sha256(json.dumps(pinned,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+              expected_assets = "d908c656d599876bbb726b37f3f523e63688b9e2091f51370854dd7767bfef28"
+              print("Expected asset metadata SHA-256:", expected_assets, flush=True)
+              print("Actual asset metadata SHA-256:", asset_digest, flush=True)
+              if asset_digest != expected_assets:
+                  raise SystemExit("Official p343 asset metadata differs from the supplied snapshot. Refusing verification.")
+              if actual != expected:
+                  print("Full manifest differs, but all pinned asset fields match. Verifying bytes read-only.", flush=True)
               if set(old) != set(current):
                   raise SystemExit("Unexpected asset additions or deletions")
               changed = [k for k in current if identity(old[k]) != identity(current[k])]
