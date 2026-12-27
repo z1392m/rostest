@@ -395,9 +395,9 @@
       "name": "custom_huds.py",
       "target": "ros_local/ros_eternal/custom_huds.py",
       "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/custom_huds.py",
-      "size": 997775,
-      "md5": "8c7ef26b12341328876c49a4aad24a0a",
-      "sha256": "d6362fe8eaf735cdae740de8f2bda20df8f018f0d89ecdac2b574dfd200bc539"
+      "size": 848765,
+      "md5": "53a696cfdc5822513bce1d487087dbd5",
+      "sha256": "9cbb6669adefbed85bc9467e34d3c4d0e96d29a7c5a448b0284f58d9db5ea07e"
     },
     {
       "name": "parity_patches.py",
