@@ -1,0 +1,158 @@
+name: Mirror official assets - STABLE-SERVER
+on:
+  workflow_dispatch:
+    inputs:
+      authorized:
+        description: I have permission to redistribute the listed files publicly
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: stable-server-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main' && inputs.authorized
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_URL: https://dl.roseternal.com/mobile/patch_manifest.json
+      RELEASE_TAG: STABLE-SERVER
+    steps:
+      - name: Download and verify official files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections
+          import hashlib
+          import json
+          import os
+          import re
+          import time
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          from urllib.request import build_opener, HTTPRedirectHandler, Request
+
+          def allowed(url):
+              p = urlsplit(url)
+              return p.scheme == "https" and p.netloc.lower() == "dl.roseternal.com" and not p.fragment
+
+          class SameOriginRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  if not allowed(newurl):
+                      raise ValueError("Redirect outside official source rejected")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          opener = build_opener(SameOriginRedirect())
+          root = Path(os.environ["RUNNER_TEMP"]) / "stable-server-assets"
+          root.mkdir()
+          def fetch(url, dest, maximum):
+              if not allowed(url):
+                  raise ValueError("Invalid download origin")
+              temporary = dest.with_suffix(dest.suffix + ".part")
+              for attempt in range(3):
+                  try:
+                      total = 0
+                      request = Request(url, headers={"User-Agent": "AuthorizedReleaseMirror/1", "Accept-Encoding": "identity", "Cache-Control": "no-cache"})
+                      with opener.open(request, timeout=90) as response, temporary.open("wb") as output:
+                          while True:
+                              chunk = response.read(1024 * 1024)
+                              if not chunk:
+                                  break
+                              total += len(chunk)
+                              if total > maximum:
+                                  raise ValueError("Download exceeds expected size")
+                              output.write(chunk)
+                      temporary.replace(dest)
+                      return
+                  except (OSError, TimeoutError):
+                      temporary.unlink(missing_ok=True)
+                      if attempt == 2:
+                          raise
+                      time.sleep(3 * (attempt + 1))
+
+          manifest = root / "patch_manifest.json"
+          fetch(os.environ["SOURCE_URL"], manifest, 16 * 1024 * 1024)
+          data = json.loads(manifest.read_bytes())
+          if data.get("schema") != 1:
+              raise ValueError("Unsupported manifest schema")
+          entries = [data["apk"], *data["obbs"], *data["hot_patches"]]
+          assets = {}
+          skipped = 0
+          for item in entries:
+              url = item["url"]
+              if not allowed(url):
+                  skipped += 1
+                  continue
+              size = item["size"]
+              if type(size) is not int or not 0 < size < 2 * 1024**3:
+                  raise ValueError("Unsupported asset size")
+              checks = {}
+              for algorithm, width in (("md5", 32), ("sha256", 64)):
+                  if item.get(algorithm):
+                      digest = item[algorithm].lower()
+                      if not re.fullmatch("[0-9a-f]{" + str(width) + "}", digest):
+                          raise ValueError("Invalid manifest digest")
+                      checks[algorithm] = digest
+              if not checks:
+                  raise ValueError("Missing source checksum")
+              if url in assets:
+                  old_size, old_checks = assets[url]
+                  if old_size != size or any(k in old_checks and old_checks[k] != v for k, v in checks.items()):
+                      raise ValueError("Conflicting source metadata")
+                  old_checks.update(checks)
+              else:
+                  assets[url] = (size, checks)
+
+          if not assets or len(assets) + 1 > 1000:
+              raise ValueError("Invalid number of release assets")
+          names = {}
+          for url in assets:
+              name = re.sub(r"[^A-Za-z0-9._-]", "_", unquote(urlsplit(url).path.rsplit("/", 1)[-1])).strip(".")
+              if not name:
+                  raise ValueError("Invalid asset filename")
+              names[url] = name
+          counts = collections.Counter(n.lower() for n in names.values())
+          used = {"patch_manifest.json"}
+          for i, (url, (size, checks)) in enumerate(assets.items(), 1):
+              name = names[url]
+              if counts[name.lower()] > 1 or name.lower() in used:
+                  name = hashlib.sha256(url.encode()).hexdigest()[:16] + "-" + name
+              if name.lower() in used:
+                  raise ValueError("Asset filename collision")
+              used.add(name.lower())
+              dest = root / name
+              print(f"[{i}/{len(assets)}] {name}", flush=True)
+              fetch(url, dest, size)
+              if dest.stat().st_size != size:
+                  raise ValueError(f"Size mismatch: {name}")
+              hashers = {k: hashlib.new(k) for k in checks}
+              with dest.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      for h in hashers.values():
+                          h.update(chunk)
+              for algorithm, expected in checks.items():
+                  if hashers[algorithm].hexdigest() != expected:
+                      raise ValueError(f"{algorithm} mismatch: {name}")
+          print(f"Verified {len(assets)} official assets; skipped {skipped} non-origin entries.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print(f"Verified official assets: {len(assets)}; skipped non-origin entries: {skipped}.", file=summary)
+          PY
+      - name: Publish verified release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "STABLE-SERVER already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP"/stable-server-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$RELEASE_TAG" \
+            --notes "Unmodified official download assets verified against the source manifest. Existing GitHub-hosted URLs were not mirrored. The source manifest is preserved unchanged." \
+            --latest=false
