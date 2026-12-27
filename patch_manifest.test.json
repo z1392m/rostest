@@ -643,9 +643,9 @@
       "name": "ros_eternal.npk",
       "target": "ros_local/ros_eternal/ros_eternal.npk",
       "url": "https://github.com/z1392m/rostest/releases/download/NEW/ros_eternal.npk",
+      "size": 6474291,
       "md5": "62aafe2f3de8ec4efb85fe8927796bcc",
-      "sha256": "a902c3a9a043f284ccb579b5cf2f6d16e46d38ad0215ccc7a8a2796caf31921d",
-      "size": 6474291
+      "sha256": "a902c3a9a043f284ccb579b5cf2f6d16e46d38ad0215ccc7a8a2796caf31921d"
     },
     {
       "name": "ros_poster_pre_beta.jpg",
