@@ -642,10 +642,10 @@
     {
       "name": "ros_eternal.npk",
       "target": "ros_local/ros_eternal/ros_eternal.npk",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/ros_eternal.npk",
-      "md5": "7d0097400ac7fc74fe9266baa20fcc4d",
-      "sha256": "e4bca68b4d3c868bf6f51011be3c7bb1648854af0ded3ada312b6e46f6827b3c",
-      "size": 6445877
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/ros_eternal.npk?v=370-44a06c1e",
+      "md5": "44a06c1e2fdf7fbdf89359932bbaafcd",
+      "sha256": "430b5f65827c7bbd0694cf1e1cb8c05e8c9229c1289d5a3fdf8236ef96da4747",
+      "size": 4934893
     },
     {
       "name": "ros_poster_pre_beta.jpg",
