@@ -378,11 +378,19 @@
     {
       "name": "autoreconnect.py",
       "target": "ros_local/ros_eternal/autoreconnect.py",
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/autoreconnect.py?v=396-733b8206",
+      "size": 70885,
+      "md5": "733b8206e2b2fb18684b5c85a588a13f",
+      "sha256": "4d4b79defae44e19a664ae03d2013e1f9a3dafe42d4ed006cfeb078c1c636657"
+    },
+    /*{
+      "name": "autoreconnect.py",
+      "target": "ros_local/ros_eternal/autoreconnect.py",
       "url": "https://github.com/z1392m/rostest/releases/download/NEW/autoreconnect.py",
       "size": 59842,
       "md5": "ecd6e7bcd062c6294b2e8fa7f01edcb2",
       "sha256": "afd7a044b630435c3f515bbb3249f60bc8eb4aff326793de298ee6640fc75f4e"
-    },
+    },*/
     {
       "name": "crash_guards.py",
       "target": "ros_local/ros_eternal/crash_guards.py",
