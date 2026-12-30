@@ -362,18 +362,18 @@
     {
       "name": "fov.py",
       "target": "ros_local/ros_eternal/fov.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/fov.py",
-      "size": 72100,
-      "md5": "3ebb390db77a1c3498a1db9fc6c25c79",
-      "sha256": "a9cf971ab374c57e61798bb81bf114e6a285389f2df2c0483f4f762ae5465b1e"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/fov.py?v=396-8df8bcf5",
+      "size": 72435,
+      "md5": "8df8bcf510db107eca1fbdd61a8ff4c8",
+      "sha256": "d4aca3aa2e25d52d71250c8908cd9a7a75f0535d5cf215e151bf8f694c4e97c8"
     },
     {
       "name": "holdscope.py",
       "target": "ros_local/ros_eternal/holdscope.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/holdscope.py",
-      "size": 250485,
-      "md5": "fba2d3761e29d654305d50cccf553ca4",
-      "sha256": "f8da4d1cba5e291054e3fb29be16858f1e0d1fbd8fb4c01fe6da0a3acb3894e4"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/holdscope.py?v=404-c9aac91e",
+      "size": 257426,
+      "md5": "c9aac91e74b18a450070f6532c22cc27",
+      "sha256": "6bd5ef90b06e60aed28184855377b847733019e40ba828d129a338b7996becf4"
     },
     {
       "name": "autoreconnect.py",
@@ -410,26 +410,26 @@
     {
       "name": "camera_input_fixes.py",
       "target": "ros_local/ros_eternal/camera_input_fixes.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/camera_input_fixes.py",
-      "size": 302346,
-      "md5": "67ac7266125ff3696b0591fef584fcc7",
-      "sha256": "c339625b4b30506812b19173fcf380ee8094dc988919703ad0b395420a96bcca"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/camera_input_fixes.py?v=396-ff87973c",
+      "size": 309532,
+      "md5": "ff87973cd823ed6b25711e864f58b940",
+      "sha256": "bab2be559e29fb23cbda6e11186985ecd502b231bfe136b2324cd2637eb27f40"
     },
     {
       "name": "voice.py",
       "target": "ros_local/ros_eternal/voice.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/voice.py",
-      "size": 55166,
-      "md5": "599c92425881e15a6b1f52ef179756c4",
-      "sha256": "f296fcc4b717adf9625803f0d05dc8e3dac094b8efa9a8255387fec015e56e8c"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/voice.py?v=396-4dcdaaf2",
+      "size": 59594,
+      "md5": "4dcdaaf2270c9e2fdfeeec511d341b07",
+      "sha256": "c571c407f5c71f4a937a1091fcda3f1dec454d5215c97bf7fecd31f34d70848a"
     },
     {
       "name": "mobile_anticrash.py",
       "target": "ros_local/ros_eternal/mobile_anticrash.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/mobile_anticrash.py",
-      "size": 89232,
-      "md5": "f543637bf495351d759556437cdddce2",
-      "sha256": "c0a73d67e33a0bdfd7530e3048a8711f1a2dee1c2fb12473516fbac21c348925"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/mobile_anticrash.py?v=401-e364ba5c",
+      "size": 115156,
+      "md5": "e364ba5cb7a401191cc7a368684d4eed",
+      "sha256": "79ea7838afeb8486af35b11d53a21ff1857dbf3cdab8df863a1a467df80824da"
     },
     {
       "name": "billboard_legcy_ktx",
@@ -498,10 +498,10 @@
     {
       "name": "crosshair.py",
       "target": "ros_local/ros_eternal/crosshair.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/crosshair.py",
-      "size": 45715,
-      "md5": "edb0fbc6faad703b280e0e1ce453c896",
-      "sha256": "4ec5fd478a43971792bbc90112b39bb8f16cfedff2e251de45d05e04e38d62c9"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/crosshair.py?v=396-f5052a5a",
+      "size": 46043,
+      "md5": "f5052a5adb5589b7324574ab336a03d0",
+      "sha256": "7327f929938d292c62590f6f51c5bf08f2974e730618e3bde2cdf643990a2f55"
     },
     {
       "name": "crosshair_ui.py",
@@ -514,10 +514,10 @@
     {
       "name": "bloodcolor.py",
       "target": "ros_local/ros_eternal/bloodcolor.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/bloodcolor.py",
-      "size": 50032,
-      "md5": "594054bd27f0439db018334895c5fef8",
-      "sha256": "79f1ee84e8e9bc891f0f5c5fbe59cfa849fc85ff07205ae4e2776a099cca0494"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/bloodcolor.py?v=396-8c3ad67d",
+      "size": 50360,
+      "md5": "8c3ad67d9cb2a6f6d11f2fb8e8333978",
+      "sha256": "8b8b870f02ca09b9c695b0c992a8e31a1cfb4a637b9866a738987596ee64709b"
     },
     {
       "name": "bloodcolor_ui.py",
@@ -642,10 +642,10 @@
     {
       "name": "ros_eternal.npk",
       "target": "ros_local/ros_eternal/ros_eternal.npk",
-      "url": "https://github.com/z1392m/rostest/releases/download/NEW/ros_eternal.npk",
-      "size": 6474291,
-      "md5": "62aafe2f3de8ec4efb85fe8927796bcc",
-      "sha256": "a902c3a9a043f284ccb579b5cf2f6d16e46d38ad0215ccc7a8a2796caf31921d"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/ros_eternal.npk?v=413-6d7e8ddc",
+      "size": 6969151,
+      "md5": "6d7e8ddc5da60443efe08fa212dba43d",
+      "sha256": "1f281d6963b73ad27ad370c4ecaebfb984fb66ce962c32cca94a36f75fb79c64"
     },
     {
       "name": "ros_poster_pre_beta.jpg",
@@ -682,10 +682,10 @@
     {
       "name": "vehicle_skin_wheel.py",
       "target": "ros_local/ros_eternal/vehicle_skin_wheel.py",
-      "url": "https://github.com/z1392m/rostest/releases/download/STABLE-SERVER/vehicle_skin_wheel.py",
-      "size": 162532,
-      "md5": "7240a793f9c59bf213aea9564e51a76c",
-      "sha256": "f8a30b8fb12c95d42a9ba35668c4f8cac9a82223e79c1742c0a113dae22e6a3e"
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/vehicle_skin_wheel.py?v=396-0894b326",
+      "size": 179033,
+      "md5": "0894b3265212f4e6c431fb6a73236488",
+      "sha256": "872dae1848efca9ae0f61e832e327a11e38cda44e1a8f9c7c411a23237023e98"
     },
     {
       "name": "ros_shield.py",
@@ -822,6 +822,14 @@
       "size": 65813,
       "md5": "5e3b57ef5721fe848147d80b0254753a",
       "sha256": "14ac81fb8947af45418b438835535ac98f3da37815cb0eb7b9c541ec245a2a89"
+    },
+    {
+      "name": "item_wheels.py",
+      "target": "ros_local/ros_eternal/item_wheels.py",
+      "url": "https://dl.roseternal.com/mobile/patches/anticrash/item_wheels.py?v=407-c2186701",
+      "size": 134545,
+      "md5": "c218670182bd7f4037014844fe3f9263",
+      "sha256": "f3387570a63ec0ca98224efd8a432918eed207cdd47e2ef63dbe59afaf4c7e5e"
     }
   ],
   "version": "p369"
